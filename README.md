@@ -7,3 +7,13 @@ This is the repository for my final project in Data Wrangling which doubles as m
 This data comes from several studies performed in the 1970s. It contains data about rodents in Saguaro National Monument, both East and West. There is a second set of data that documented the contents of seed pouches for certain rodents captured in the first study.
 
 I currently have 4 sub-directories, including a code folder, data_raw and data_clean folders, and an images folder. Data_raw contains .csv files that need to be cleaned, while data_clean only contains data that is ready to be worked with. The images folder will hold any plots I make using this data.
+
+## Decisions
+
+This data came from two large data sets, which were each part of a larger capture effort. I chose to separate these data into five separate tables for clarity. These tables are at the site, rodent, capture, seed, and sample levels.
+
+When separating these tables, I assigned different identifiers, Site_ID and Rodent_ID to use consistently across the different tables.
+
+The Site_ID column identifies the location (Saguaro National Monument East/West) and the plot number at which the rodent was captured. The station number was not included in the Site_ID column because the Location/Plot determined what researchers considered one unique rodent, while the same rodent could be found at several different stations.
+
+The Rodent_ID column gives a unique identifier to each rodent. These IDs are based on genus, species, and mark (appeared to be missing toes), as well as location and plot (Site_ID). The date the rodents were captured and the station had no impact on assigning rodent IDs. There was also one instance of the same species of rodent was found at the same location and plot with the same mark, but one was a male and one was a female. These rodents (DM024 and DM026) have different IDs with sex as the only unique feature.
