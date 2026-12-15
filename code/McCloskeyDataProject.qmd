@@ -1,0 +1,289 @@
+---
+title: "McCloskeyDataProject"
+author: "Kaitlyn Schweighart"
+format: html
+---
+
+## Setting Up the Project
+
+1.  Load the tidyverse and the data
+
+```{r}
+#install.packages("tidyverse")
+library(tidyverse)
+library(ggplot2)
+
+site <- read_csv("../data_clean/SiteLevelData.csv")
+rodent <- read_csv("../data_clean/RodentLevelData.csv")
+capture <- read_csv("../data_clean/CaptureLevelData.csv")
+seed <- read_csv("../data_clean/SeedLevelData.csv")
+```
+
+2.  Cleaning up the data sets using concepts from Week 3. When downloading the data, I ended up with several "template rows", or blank rows that don't hold any information. I'm going to remove these rows, and we will be left with only rows that contain information.
+
+```{r}
+capture <- capture |> 
+  filter(!is.na(Day))
+
+rodent <- rodent |> 
+  filter(!is.na(Rodent_ID))
+
+```
+
+3.  One of my goals is to create a summary table that totals up the number of seeds per rodent_ID, so I am going to do that here. This uses the concepts of aggregation, specifically "split, apply, combine", from Week 4. I am grouping by Site ID and Rodent ID. Since some rodents were captured on multiple days and across multiple stations, I will not include those in the group_by function.
+
+```{r}
+samplelevel <- seed |> 
+  group_by(Site_ID, Rodent_ID) |> 
+  summarise(TotalSeeds = n())
+
+samplelevel
+```
+
+The output of this table gives me the total number of seeds per Heteromyid rodent captured and surveyed in this study.
+
+## Data Visualization (Week 5)
+
+My next goal is to create a plot that will give me some insight to if different species of Heteromyid rodents consume different numbers of seeds.
+
+1.  Setting up my data using select (Week 3) and a join (Week 4). I am also going to unite my genus and species column into one column (Week 6).
+
+```{r}
+#selecting only the columns that I need here
+#I want to put in the full genus and species names rather than relying on Rodent_ID
+small_rodent <- rodent |> 
+  select(Rodent_ID, Genus, Species)
+small_rodent
+
+#joining the sample level df and the selected columns
+rodent_samp <- samplelevel |> 
+  filter(!is.na(Rodent_ID)) |> 
+  left_join(small_rodent, by = "Rodent_ID")
+rodent_samp
+
+#creating a summary table for mean seeds per species
+seed_mean <- rodent_samp |> 
+  group_by(Genus, Species) |> 
+  summarise(mean_seeds = mean(TotalSeeds))
+seed_mean
+
+#uniting genus and species into one column
+seed_mean <- seed_mean |> 
+  unite("RodentSpecies", Genus, Species, sep = " ")
+seed_mean
+```
+
+2.  Now that I have my mean seeds per species, I can create a bar chart that shows differences in how many seeds were found per species.
+
+```{r}
+ggplot(seed_mean, aes(RodentSpecies, mean_seeds, fill = RodentSpecies)) +
+  geom_col() +
+  labs(x = "Rodent Species",
+       y = "Average Number of Seeds Per Sample",
+       fill = "Rodent Species") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+From this bar chart, we can see that *Perognathus amplus* specimens, or Arizona pocket mice, seemed to have a higher number of seeds stored in their cheek pouches. Since this species is smaller on average, it's interesting that they would have the highest number of seeds. However, it is important to note that there weren't many *P. amplus* sampled in this project. The few that were sampled from just had significantly more seeds than other rodents sampled.
+
+3.  Now that we know which rodent species had the most seeds contained in cheek pouches, I want to explore the different seed families in those cheek pouches to see if they preferred one kind of seed over others. I'll use the seed data with the rodent data for this. First, I'll look at the distribution of seed families across all our Heteromyid species.
+
+```{r}
+#joining rodent and seed dfs, uniting rodent genus and species into one column
+#creating a new column to count how many seeds of each family rodents collected
+rodent_seeds <- seed |> 
+  filter(!is.na(Rodent_ID)) |> 
+  left_join(small_rodent, by = "Rodent_ID") |> 
+  unite("RodentSpecies", Genus, Species, sep = " ") |> 
+  count(RodentSpecies, SeedFamily, name = "NumSeeds")
+rodent_seeds 
+```
+
+```{r}
+ggplot(rodent_seeds, aes(SeedFamily, NumSeeds, fill = SeedFamily)) +
+  geom_col() +
+  facet_wrap(~ RodentSpecies, scales = "free_x") +
+  labs(x = "Seed Family",
+       y = "Number of Seeds Recorded",
+       fill = "Seed Family") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+4.  After looking at the distribution of seed families across all species, I'm going to focus on *P. amplus*.
+
+```{r}
+pa_rodent_seeds <- rodent_seeds |> 
+  filter(RodentSpecies == "Perognathus amplus")
+
+ggplot(pa_rodent_seeds, aes(SeedFamily, NumSeeds, fill = SeedFamily)) +
+  geom_col() +
+  labs(x = "Seed Family",
+       y = "Number of Seeds Recorded",
+       fill = "Seed Family") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+By looking at this plot, I can see that a majority of the seeds found in the cheek pouches of *P. amplus* specimens were in the Plantaginaceae and Fabaceae families.
+
+## Seed Analysis
+
+Now that I've determined *P. amplus* had a higher average number of seeds in their cheek pouches, and that those seeds were mostly found in the families Plantaginaceae and Fabaceae, I'd like to look at the sizes of different seeds found in Heteromyid cheek pouches. If *P. amplus* specimens are smaller on average, I hypothesize that the plant families they prefer must have smaller seeds. To check this, I am going to calculate the volume of seeds using this equation:
+
+$Volume = pi/6 \* SeedLength \* MajorWidth \* MinorWidth$
+
+This equation is adapated from the standard equation for the volume of an ellipsoid, which is:
+
+$Volume = 4/3pi * a * b * c$ where a, b, and c are semi-axes.
+
+Each value (a, b, and c) are divided by 2 and multiplied by 4/3, giving us the value of pi/6.
+
+1.  While not explicitly stated in the data, we can assume the seeds measurements are in millimeters by comparing them to average seed lengths. I will update the column names to reflect these units (Week 6). I'm also going to remove extra rows from this data frame.
+
+```{r}
+seed <- seed |> 
+  rename(SeedLength_mm = SeedLength, 
+         MajorWidth_mm = MajorWidth,
+         MinorWidth_mm = MinorWidth) |> 
+  select()
+```
+
+2.  I will now write a function that calculates the seed volume for all the seeds in the seed data frame using their length, major width, and minor width (Week 11).
+
+```{r}
+calc_seed_volume <- function(length, majorwidth, minorwidth) {
+  volume <- (pi/6) * length * majorwidth * minorwidth
+  return(volume)
+}
+```
+
+3.  I am going to use this function in a mutate function to create a new column in the seed data frame for all the volumes calculated.
+
+```{r}
+seed <- seed |> 
+  mutate(SeedVolume_mm3 = calc_seed_volume(
+    SeedLength_mm, MajorWidth_mm, MinorWidth_mm
+  ), .after = MinorWidth_mm)
+seed
+```
+
+I now have a row of volumes calculated for all of my seeds!
+
+5.  The next step is to actually analyze the different volumes of the seeds by family to see which families, on average, have higher volumes.
+
+```{r}
+mean_seed_volume <- seed |> 
+  group_by(SeedFamily, SeedGenus) |> 
+  summarise(mean_volume = mean(SeedVolume_mm3))
+mean_seed_volume
+```
+
+There are a couple of very large mean volumes, so I'm going to take a closer look to see if there are any non-seeds (such as flowerheads) that I need to remove from the data in order to get an accurate idea of seed size.
+
+```{r}
+seed |> 
+  filter(SeedVolume_mm3 > 3)
+```
+
+It seems like our larger seed volumes include mesquite, palo verde, prickly pear, and others, which are larger seeds and therefore increase the average volume, so I do not need to remove any measurements from our data frame.
+
+6.  Now that we have the average seed volumes, we can take a closer look at the seeds *P. amplus* specimens were storing and if those seeds were, in fact, smaller on average. I'll do this by once again joining our rodent data frame and this seed data frame with the new volume column, and then comparing *P. amplus* with other species.
+
+```{r}
+#joining the dfs, uniting genus/species, and getting rid of unneeded columns
+
+rodent_seed_volume <- seed |> 
+  filter(!is.na(Rodent_ID)) |> 
+  left_join(rodent, by = "Rodent_ID") |> 
+  unite("RodentSpecies", Genus, Species, sep = " ") |> 
+  select(-c(Flag.x, Site_ID.y, Mark, Sex, Age, Flag.y, Notes)) |> 
+  rename(Site_ID = Site_ID.x)
+rodent_seed_volume
+```
+
+7.  Next, I'll create a summary table of seed volumes by species to compare.
+
+```{r}
+rodent_seed_volume |> 
+  group_by(RodentSpecies) |> 
+  summarise(mean_seed_volume_per_species = mean(SeedVolume_mm3))
+```
+
+Looking at this summary table, we can see that *P. amplus* specimens did, on average, have seeds of smaller volumes in their cheek pouches.
+
+7.  Let's compare it visually now!
+
+```{r}
+ggplot(rodent_seed_volume, aes(SeedFamily, SeedVolume_mm3, color = SeedFamily)) +
+  geom_boxplot() +
+  geom_jitter(alpha = 0.5) +
+  facet_wrap(~ RodentSpecies, scales = "free_x") +
+  labs(x = "Seed Family",
+       y = "Seed Volume (mm3)",
+       color = "Seed Family") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+This may not by the most organized plot to look at, but the fact that we cannot see the boxplots for *P. amplus* is a good indication that, compared to other species, these specimens are not storing large seeds in their cheek pouches. However, they are storing a wider variety of seed families, as they have 7 families represented, while other rodent species only recorded 5 families.
+
+## Other Things to Look At
+
+I have a couple other things I would like to take a look at in this data!.
+
+1.  Let's look at how many rodents made up this study.
+
+```{r}
+rodent |>  
+  distinct()
+```
+
+There are 219 rows in the rodent data frame and 219 rows in the tibble produced, which means that we have 219 distinct rodents!
+
+2.  What is the distribution of those rodents across different locations (Saguaro National Monument East vs West)?
+
+```{r}
+site <- site |> 
+  unique()
+
+```
+
+```{r}
+rodent_site <- rodent |> 
+  left_join(site, by = "Site_ID") |> 
+  unite("RodentSpecies", Genus, Species, sep = " ") |> 
+  count(Location, RodentSpecies, name = "NumRodents")
+```
+
+```{r}
+ggplot(rodent_site, aes(RodentSpecies, NumRodents, fill = RodentSpecies)) +
+  geom_col() +
+  facet_wrap(~ Location, scales = "free_y") +
+  labs(x = "Rodent Species",
+       y = "Number of Rodents",
+       fill = "Rodent Species") +
+  theme_classic() +
+  theme(axis.text.x = element_blank())
+```
+
+For this plot, I freed the y-axis scales because SNM West had significantly less rodents sampled, and I wanted to compare the distribution of species across the two locations. Chaetodipus baileyi was the most common rodent trapped in SNM East, but wasn't captured very often in SNM West.
+
+3.  How many recaptures were there, and was one species more likely to be recaptured than others?
+
+```{r}
+rodent_capture <- rodent |> 
+  left_join(capture, by = "Rodent_ID") |> 
+  unite("RodentSpecies", Genus, Species, sep = " ")
+rodent_capture
+```
+
+```{r}
+rodent_capture |> 
+  filter(Recapture == "Y") |> 
+  group_by(RodentSpecies) |> 
+  summarise(NumRecap = n())
+```
+
+*C. baileyi, Dipodomys merriami,* and *C. penicillatus* were much more likely to be recaptured than other species, which makes sense because they were among the most frequent species sampled in this project.

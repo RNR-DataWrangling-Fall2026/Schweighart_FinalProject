@@ -17,3 +17,21 @@ When separating these tables, I assigned different identifiers, Site_ID and Rode
 The Site_ID column identifies the location (Saguaro National Monument East/West) and the plot number at which the rodent was captured. The station number was not included in the Site_ID column because the Location/Plot determined what researchers considered one unique rodent, while the same rodent could be found at several different stations.
 
 The Rodent_ID column gives a unique identifier to each rodent. These IDs are based on genus, species, and mark (appeared to be missing toes), as well as location and plot (Site_ID). The date the rodents were captured and the station had no impact on assigning rodent IDs. There was also one instance of the same species of rodent was found at the same location and plot with the same mark, but one was a male and one was a female. These rodents (DM024 and DM026) have different IDs with sex as the only unique feature.
+
+## Data Sets
+
+Using the content covered in Week 1, I have divided my raw data into 5 different levels:
+
+\- Site Level: Information on each site, including site ID, location, plot, and station
+
+\- Rodent Level: Information on each rodent including rodent ID, site ID, genus, species, mark, sex, and age, as well as any flags that came up when identifying rodents
+
+\- Capture Level: Information on each capture, including the date, rodent ID, site ID, station, recapture and lab capture, and any flags/notes
+
+\- Seed Level: Information on each seed found in Heteromyid cheek pouches, including the date, rodent ID, site ID, station, seed length, seed major and minor widths, seed descriptions if needed, and flags
+
+\- Sample Level: Information on sample occasions for Hetermyid cheek pouches, including date, rodent ID, site ID, station, and total seeds
+
+## Disclaimer of AI Use
+
+AI was used in this project to create spreadsheets from raw, handwritten data. ChatGPT and Claude were the primary two models used to do this. ChatGPT was used as the primary data entry, and Claude was used for double entry.
