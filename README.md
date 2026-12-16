@@ -39,3 +39,21 @@ AI was used in this project to create spreadsheets from raw, handwritten data. C
 [Conversation 2](https://chatgpt.com/g/g-p-6aa2dd25f37c8191815160bf674808ca-mccloskey/c/6aa2dd52-97c0-83e8-94c5-ef020b6ab303){.uri}
 
 [Conversation 3](https://chatgpt.com/g/g-p-6aa2dd25f37c8191815160bf674808ca-mccloskey/c/6af5f12b-bda0-83e8-ab81-655f49cfae67){.uri}
+
+## Weeks Covered
+
+The following is a list of the content used by week.
+
+\- Week 1: Line 23 of this ReadMe file
+
+\- Week 3: Lines 24-31, 51-56, 120-123, 191-194
+
+\- Week 4: Lines 35-41, 58-68, 94-103, 182-187, 200-210, 216-218, 261-266, 285-290, 292-297
+
+\- Week 5: Lines 78-88, 105-116, 124-133, 224-236, 268-279
+
+\- Week 6: Lines 70-74, 151-157
+
+\- Weeks 8-10: The creation of this RStudio Project and the GitHub repository
+
+\- Week 11: Lines 161-166, 170-176
