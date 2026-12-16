@@ -1,7 +1,7 @@
 ---
 title: "McCloskeyDataProject"
 author: "Kaitlyn Schweighart"
-format: html
+format: gfm
 ---
 
 ## Setting Up the Project
@@ -83,6 +83,8 @@ ggplot(seed_mean, aes(RodentSpecies, mean_seeds, fill = RodentSpecies)) +
        fill = "Rodent Species") +
   theme_classic() +
   theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+ggsave("Seeds Per Sample Per Rodent Species.jpg", path = "../images/")
 ```
 
 From this bar chart, we can see that *Perognathus amplus* specimens, or Arizona pocket mice, seemed to have a higher number of seeds stored in their cheek pouches. Since this species is smaller on average, it's interesting that they would have the highest number of seeds. However, it is important to note that there weren't many *P. amplus* sampled in this project. The few that were sampled from just had significantly more seeds than other rodents sampled.
@@ -109,6 +111,8 @@ ggplot(rodent_seeds, aes(SeedFamily, NumSeeds, fill = SeedFamily)) +
        fill = "Seed Family") +
   theme_classic() +
   theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+ggsave("Seeds Per Family Per Rodent Species.jpg", path = "../images/")
 ```
 
 4.  After looking at the distribution of seed families across all species, I'm going to focus on *P. amplus*.
@@ -124,6 +128,8 @@ ggplot(pa_rodent_seeds, aes(SeedFamily, NumSeeds, fill = SeedFamily)) +
        fill = "Seed Family") +
   theme_classic() +
   theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+ggsave("P. amplus Seeds Per Sample.jpg", path = "../images/")
 ```
 
 By looking at this plot, I can see that a majority of the seeds found in the cheek pouches of *P. amplus* specimens were in the Plantaginaceae and Fabaceae families.
@@ -146,8 +152,8 @@ Each value (a, b, and c) are divided by 2 and multiplied by 4/3, giving us the v
 seed <- seed |> 
   rename(SeedLength_mm = SeedLength, 
          MajorWidth_mm = MajorWidth,
-         MinorWidth_mm = MinorWidth) |> 
-  select()
+         MinorWidth_mm = MinorWidth)
+seed
 ```
 
 2.  I will now write a function that calculates the seed volume for all the seeds in the seed data frame using their length, major width, and minor width (Week 11).
@@ -225,6 +231,8 @@ ggplot(rodent_seed_volume, aes(SeedFamily, SeedVolume_mm3, color = SeedFamily)) 
        color = "Seed Family") +
   theme_classic() +
   theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+ggsave("Seed Volume Per Family Per Rodent Species.jpg", path = "../images/")
 ```
 
 This may not by the most organized plot to look at, but the fact that we cannot see the boxplots for *P. amplus* is a good indication that, compared to other species, these specimens are not storing large seeds in their cheek pouches. However, they are storing a wider variety of seed families, as they have 7 families represented, while other rodent species only recorded 5 families.
@@ -242,7 +250,7 @@ rodent |>
 
 There are 219 rows in the rodent data frame and 219 rows in the tibble produced, which means that we have 219 distinct rodents!
 
-2.  What is the distribution of those rodents across different locations (Saguaro National Monument East vs West)?
+2.  What is the distribution of rodent species across different locations (Saguaro National Monument East vs West)?
 
 ```{r}
 site <- site |> 
@@ -266,6 +274,8 @@ ggplot(rodent_site, aes(RodentSpecies, NumRodents, fill = RodentSpecies)) +
        fill = "Rodent Species") +
   theme_classic() +
   theme(axis.text.x = element_blank())
+
+ggsave("Rodent Species By Location.jpg", path = "../images/")
 ```
 
 For this plot, I freed the y-axis scales because SNM West had significantly less rodents sampled, and I wanted to compare the distribution of species across the two locations. Chaetodipus baileyi was the most common rodent trapped in SNM East, but wasn't captured very often in SNM West.

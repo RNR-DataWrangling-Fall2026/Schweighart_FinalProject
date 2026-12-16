@@ -20,7 +20,7 @@ The Rodent_ID column gives a unique identifier to each rodent. These IDs are bas
 
 ## Data Sets
 
-Using the content covered in Week 1, I have divided my raw data into 5 different levels:
+Using the content covered in Week 1, I have divided my raw data into 4 different levels:
 
 \- Site Level: Information on each site, including site ID, location, plot, and station
 
@@ -30,8 +30,12 @@ Using the content covered in Week 1, I have divided my raw data into 5 different
 
 \- Seed Level: Information on each seed found in Heteromyid cheek pouches, including the date, rodent ID, site ID, station, seed length, seed major and minor widths, seed descriptions if needed, and flags
 
-\- Sample Level: Information on sample occasions for Hetermyid cheek pouches, including date, rodent ID, site ID, station, and total seeds
-
 ## Disclaimer of AI Use
 
-AI was used in this project to create spreadsheets from raw, handwritten data. ChatGPT and Claude were the primary two models used to do this. ChatGPT was used as the primary data entry, and Claude was used for double entry.
+AI was used in this project to create spreadsheets from raw, handwritten data. ChatGPT and Claude were the primary two models used to do this. ChatGPT was used as the primary data entry, and Claude was used for double entry. The following are links to my ChatGPT conversations:
+
+[Conversation 1](https://chatgpt.com/g/g-p-69c4577d7bd481918a42685e6db81e7a-data-rescue/c/69c45900-7da0-83e8-b68a-18dac4fe42c2){.uri}
+
+[Conversation 2](https://chatgpt.com/g/g-p-6aa2dd25f37c8191815160bf674808ca-mccloskey/c/6aa2dd52-97c0-83e8-94c5-ef020b6ab303){.uri}
+
+[Conversation 3](https://chatgpt.com/g/g-p-6aa2dd25f37c8191815160bf674808ca-mccloskey/c/6af5f12b-bda0-83e8-ab81-655f49cfae67){.uri}
